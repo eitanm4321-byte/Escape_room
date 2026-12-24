@@ -156,10 +156,6 @@ dialog::backdrop{background:#000913bd;backdrop-filter:blur(7px)}
 .dbody{padding:24px 28px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:23px}
 .logtab{font-size:16px;padding:10px 6px;min-height:45px;border-radius:9px}
-#contentsTitle{font-size:20px;margin-bottom:14px}
-#contentsTitle:not([hidden])+.tabs{grid-template-columns:1fr;gap:9px;margin-bottom:0}
-#contentsTitle:not([hidden])+.tabs .logtab{justify-content:space-between;padding:12px 18px;min-height:52px;font-size:17px}
-#contentsTitle:not([hidden])+.tabs .logtab::after{content:"";width:8px;height:8px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
 #article h3{font-size:25px;margin-bottom:8px}
 table{border-collapse:collapse;width:100%;margin:18px 0 9px;font-size:16px;text-align:right}
 td,th{padding:9px;border-bottom:1px solid var(--edge)}
@@ -291,7 +287,7 @@ header{flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 3vw}.brand{font-
 <section class="schema panel">
 <h3 class="row">משדר גלי־לווייתן <span id="buildstatus">תא נעול</span></h3>
 <div class="instrument">
-<svg viewBox="0 0 415 360" xmlns="http://www.w3.org/2000/svg" aria-label="תרשים המשדר. בחרו רכיב כדי לפתוח את תוכן העניינים של יומן המחקר">
+<svg viewBox="0 0 415 360" xmlns="http://www.w3.org/2000/svg" aria-label="תרשים המשדר. בחרו רכיב כדי לפתוח את יומן המחקר">
 <defs>
 <linearGradient id="steel"><stop stop-color="#0b2334"/><stop offset=".18" stop-color="#284b60"/><stop offset=".32" stop-color="#44667a"/><stop offset=".72" stop-color="#122b41"/><stop offset=".9" stop-color="#071929"/><stop offset="1" stop-color="#245374"/></linearGradient>
 <radialGradient id="glass" cx=".35" cy=".24" r=".8"><stop stop-color="#79e6fb" stop-opacity=".48"/><stop offset=".6" stop-color="#073e59" stop-opacity=".8"/><stop offset="1" stop-color="#0f718b" stop-opacity=".4"/></radialGradient>
@@ -336,7 +332,7 @@ header{flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 3vw}.brand{font-
 </main>
 <dialog id="log" aria-labelledby="logtitle">
 <div class="dhead row"><h2 id="logtitle" class="row"><svg class="i cyan"><use href="#book"/></svg>יומן המחקר</h2><button class="round" aria-label="סגירת היומן" data-close><svg class="i"><use href="#cross"/></svg></button></div>
-<div class="dbody"><h3 id="contentsTitle">בחרו פרק לקריאה</h3>
+<div class="dbody">
 <nav class="tabs" aria-label="פרקי היומן"></nav><article id="article" aria-live="polite" hidden></article>
 <button class="primary" data-close id="back"></button></div>
 </dialog>
@@ -526,26 +522,19 @@ form.onsubmit=e=>{
  const note=['התא נפתח! הקול הנמוך הגיע הכי רחוק בניסוי.','הליבה כוילה לתדר '+($('#frequency')?.value||'')+' הרץ וחוברה בהצלחה.','הכיפה חוברה. בהדמיה, 98% מאנרגיית הקול עברו למים.','השבב חובר. בספינה יוכלו לזהות את מקצב המצוקה בתוך הרעש.'][step];
  beep(490,.22);beep(740,.3,.12);step++;built=step-1;render();feedback(note);
 };
-// The directory stays in Hebrew alphabetical order throughout the game.
-const chapters=names.map((name,i)=>({name,html:articles[i]}))
- .sort((a,b)=>a.name.localeCompare(b.name,'he'));
-const article=$('#article'),contentsTitle=$('#contentsTitle');
+const chapters=names.map((name,i)=>({name,html:articles[i]}));
+const article=$('#article');
 $('.tabs').innerHTML=chapters.map((chapter,i)=>'<button type="button" class="logtab" id="tab'+i+'" aria-controls="article">'+chapter.name+'</button>').join('');
 const chapterButtons=all('.logtab');
 function openLog(){
  stopPreview();
- show(article,false);
- article.innerHTML='';
- article.removeAttribute('aria-labelledby');
- show(contentsTitle,true);
- chapterButtons.forEach(button=>button.removeAttribute('aria-current'));
+ selectChapter(0);
  $('#back').innerHTML=icon('arrow')+(active?'חזרה ללוח הבקרה':'חזרה למסך הפתיחה');
  if(!log.open)log.showModal();
  log.scrollTop=0
 }
 function selectChapter(index){
  chapterButtons.forEach((button,i)=>button.setAttribute('aria-current',i===index?'page':'false'));
- show(contentsTitle,false);
  article.setAttribute('aria-labelledby','tab'+index);
  article.innerHTML=chapters[index].html;
  show(article,true);
