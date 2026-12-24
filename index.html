@@ -129,7 +129,6 @@ input[type=range]{width:100%;accent-color:var(--a);margin:6px 0 0;height:32px;cu
 .ends{justify-content:space-between;color:var(--muted);font-size:14px}
 .choices{display:grid;gap:10px;margin-top:18px}
 .choice{justify-content:flex-start;text-align:right;padding:11px 14px;gap:14px;line-height:1.3}
-.choice span small{display:block;color:var(--muted);font-size:15px;font-weight:400}
 .choice i{margin-right:auto;width:19px;height:19px;border:1px solid #6085a2;border-radius:50%}
 .choice[aria-pressed=true],.logtab[aria-current=page]{background:#07404a;border-color:var(--a);color:var(--a)}
 .choice[aria-pressed=true] i{border:5px solid var(--a);background:#06323a}
@@ -161,6 +160,13 @@ table{border-collapse:collapse;width:100%;margin:18px 0 9px;font-size:16px;text-
 td,th{padding:9px;border-bottom:1px solid var(--edge)}
 th{color:var(--muted);background:#132f45}
 td:first-child{font-weight:bold}
+.morse{table-layout:fixed;direction:ltr;text-align:left;margin-block:14px}
+.morse col.letter{width:16%}
+.morse th,.morse td{text-align:center;padding:7px 2px}
+.morse tbody th{font:700 17px/1.3 Consolas,"Liberation Mono",monospace;color:#eff8fc;background:#112a3b}
+.morse td{font:bold 19px/1.25 Arial,sans-serif;white-space:nowrap;direction:ltr;letter-spacing:2px;color:#eff8fc}
+.morse tr>:nth-child(3){border-left:1px solid #345668}
+@media(max-width:430px){.morse td{font-size:16px;letter-spacing:1px}.morse tbody th{font-size:15px}.morse thead th{font-size:13px}}
 #article small{display:block;color:var(--muted);font-size:15px;margin:10px 0}
 .bars{background:#051622;border:1px solid #214358;margin-top:14px;border-radius:10px;padding:12px 16px;font-size:15px}
 .bars div{display:grid;grid-template-columns:85px 1fr 65px;align-items:center;gap:5px;margin-top:6px}
@@ -257,7 +263,7 @@ header{flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 3vw}.brand{font-
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 17a20 20 0 0 1 38 0M5 31a20 20 0 0 0 38 0"/><path d="M2 24h8l4-6 4 13 6-22 5 28 5-19 4 6h8" stroke-width="2.9"/></svg>
 תת־ימית 4</div>
 <div class="stats">
-<div class="stat" id="oxy"><svg class="i"><use href="#oxygen"/></svg><div><div class="readout"><span>חמצן נותר</span><time id="clock" role="timer">25:00</time></div><div class="meter"><div id="air"></div></div></div></div>
+<div class="stat" id="oxy"><svg class="i"><use href="#oxygen"/></svg><div><div class="readout"><span>חמצן נותר</span><time id="clock" role="timer">15:00</time></div><div class="meter"><div id="air"></div></div></div></div>
 <div class="stat"><svg class="i"><use href="#cube"/></svg><div><div class="readout"><span>מודולים הורכבו</span><bdi id="progress">0/3</bdi></div><div id="segments"><i></i><i></i><i></i></div></div></div>
 </div>
 <div class="tools"><button class="round" id="audio" title="השתקת צלילים" aria-label="השתקת צלילים"><svg class="i"><use href="#sound"/></svg></button><button class="round" id="guide" aria-label="הוראות משחק" title="הוראות משחק"><svg class="i"><use href="#helpicon"/></svg></button></div>
@@ -269,7 +275,7 @@ header{flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 3vw}.brand{font-
 <div class="alert"><svg class="i"><use href="#warning"/></svg>מצב חירום</div>
 <h1>משדר <span>גלי־לווייתן</span></h1>
 <p>הצוללת נפגעה בעומק 1,200 מטר. הקשר עם ספינת החילוץ נותק, אבל במיקרופון התת־ימי עדיין שומעים לווייתן כחול מרחוק.</p>
-<p>בהשראת הקול הנמוך שלו תכננתם משדר הצלה. נותרו לכם <strong>25 דקות</strong> להרכיב אותו ולשדר אות מצוקה.</p>
+<p>בהשראת הקול הנמוך שלו תכננתם משדר הצלה. נותרו לכם <strong>15 דקות</strong> להרכיב אותו ולשדר אות מצוקה.</p>
 <div class="actions"><button class="primary" id="start"><svg class="i"><use href="#play"/></svg>התחלת המשימה</button><button class="ghost" data-log><svg class="i"><use href="#book"/></svg>יומן המחקר</button></div>
 </div></div>
 <footer><div class="row"><svg class="i"><use href="#depth"/></svg>עומק <bdi>1,200</bdi> מ׳ <span class="sep"></span><span class="row temp"><svg class="i"><use href="#temp"/></svg>טמפרטורת המים <bdi>4°C</bdi></span></div>
@@ -341,7 +347,20 @@ header{flex-wrap:nowrap;align-items:center;gap:12px;padding:8px 3vw}.brand{font-
 'use strict';
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const icon=id=>'<svg class="i" aria-hidden="true"><use href="#'+id+'"/></svg>';
-const total=1500, sos='...---...', names=['פיזיקת גלים','לווייתני מזיפות','אנטומיית הדולפין','מקצבי תקשורת'];
+// International Morse alphabet, ITU-R M.1677-1.
+const morse={
+ A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',
+ N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'
+};
+const letters=Object.keys(morse);
+function letterCells(letter){
+ const code=morse[letter];
+ const marks=Array.from(code,c=>c==='.'?'•':'—').join('');
+ const label=Array.from(code,c=>c==='.'?'נקודה':'קו').join(', ');
+ return '<th scope="row" lang="en">'+letter+'</th><td><bdi dir="ltr" role="img" aria-label="'+label+'">'+marks+'</bdi></td>'
+}
+const morseRows=letters.slice(0,13).map((letter,i)=>'<tr>'+letterCells(letter)+letterCells(letters[i+13])+'</tr>').join('');
+const total=900, sos=Array.from('SOS',letter=>morse[letter]).join(''), names=['פיזיקת גלים','לווייתני מזיפות','אנטומיית הדולפין','מקצבי תקשורת'];
 const whaleHz=20, toleranceHz=2;
 const articles=[
 `<h3>הקריאה שהולידה את המשדר</h3>
@@ -375,15 +394,24 @@ const articles=[
 <g stroke="#3bfff1" fill="none" stroke-width="2"><path d="M180 80 258 71 501 69M180 80 258 92 501 94M181 80H505" opacity=".57"/><path d="M295 70q9 12 0 23m30-23q9 12 0 23m30-23q9 12 0 23m30-23q9 12 0 23m30-23q9 12 0 23m30-23q9 12 0 23m30-23q9 12 0 23"/></g>
 <path d="M235 76 263 22h35" fill="none" stroke="#ffd995" stroke-width="2"/><text x="306" y="27" direction="ltr">מלון</text><text x="447" y="55" text-anchor="middle">אלומת קול</text></svg>
 <p>בהשראת המֶלוֹן תכננו כיפה מעוגלת. עכשיו צריך לבחור ממה להכין אותה. כשגל קול עובר מחומר אחד לאחר, חלק מהאנרגיה מוחזר. ככל שהעכבה האקוסטית של שני החומרים דומה יותר, פחות אנרגיה מוחזרת. העכבה תלויה בצפיפות החומר ובמהירות הקול בו.</p>
-<p>חפשו חומר שמזכיר את הרקמה השומנית במצח הדולפין ושהעכבה שלו קרובה לזו של מי הים.</p><small>הכיפה במשחק מדגימה את רעיון המיקוד. במציאות דולפינים ממקדים נקישות בתדרים גבוהים בהרבה, ומיקוד קול נמוך דורש מערכת אחרת.</small>`,
+<table><caption>השוואת החומרים בניסוי של נועה</caption>
+<thead><tr><th scope="col">החומר שנבדק</th><th scope="col">עכבה אקוסטית בהשוואה למי הים</th></tr></thead>
+<tbody>
+<tr><td>לוחית טיטניום קשיחה</td><td>גבוהה בהרבה מזו של מי הים</td></tr>
+<tr><td>תא אוויר דחוס</td><td>נמוכה בהרבה מזו של מי הים</td></tr>
+<tr><td>כיפת ג׳ל שומנית</td><td>קרובה לזו של מי הים</td></tr>
+</tbody></table>
+<small>הכיפה במשחק מדגימה את רעיון המיקוד. במציאות דולפינים ממקדים נקישות בתדרים גבוהים בהרבה, ומיקוד קול נמוך דורש מערכת אחרת.</small>`,
 `<h3>איך יזהו בספינה קריאה לעזרה?</h3>
 <p>בניסוי הראשון שמעו בספינה את הצליל הנמוך של המשדר. ״חשבנו שזה עוד לווייתן״, סיפר הקברניט. נועה הבינה שהצוות צריך לזהות גם מי שולח את האות.</p>
-<p>הרעיון הגיע מהראשתנים. הלווייתנים האלה מתקשרים בקבוצות של נקישות קצביות שנקראות קוֹדוֹת. בהשראתם הוספנו למשדר שבב ששולט בתזמון הצלילים. בחרנו במקצב שהימאים מכירים מקוד מורס. נקודה היא קליק קצר וקו הוא שריקה ארוכה.</p>
-<table><caption>מפתח הקידוד של צוות הצוללת</caption><thead><tr><th>סוג המסר</th><th>מקצב משמאל לימין</th></tr></thead><tbody>
-<tr><td>זיהוי</td><td><bdi>• — •</bdi></td></tr>
-<tr><td>מצוקה (SOS)</td><td><bdi style="white-space:nowrap">• • • &nbsp; — — — &nbsp; • • •</bdi></td></tr></tbody></table>
-<p>אות המצוקה מורכב משלוש קבוצות. התחילו בשלושה קליקים קצרים, הוסיפו שלוש שריקות ארוכות וסיימו בשלושה קליקים קצרים.</p>
-<small>קוד מורס הוא המצאה אנושית. הראשתנים נתנו לנו השראה לשימוש במקצב, והם אינם משדרים SOS.</small>`
+<p>הרעיון הגיע מהראשתנים. הלווייתנים האלה מתקשרים בקבוצות של נקישות קצביות שנקראות קוֹדוֹת. בהשראתם הוספנו למשדר שבב ששולט בתזמון הצלילים. כדי שצוות הספינה יבין את המסר, בחרנו בקוד מורס.</p>
+<h4>האלפבית בקוד מורס</h4>
+<p>במקרה חירום יש לשדר את אות המצוקה <bdi>SOS</bdi>. קראו את הסימנים של כל אות משמאל לימין. במשדר שלנו נקודה (<bdi>•</bdi>) היא קליק קצר וקו (<bdi>—</bdi>) הוא שריקה ארוכה.</p>
+<table class="morse" dir="ltr" aria-label="קוד מורס לכל אות באנגלית">
+<colgroup><col class="letter"><col><col class="letter"><col></colgroup>
+<thead><tr><th scope="col">אות</th><th scope="col">מורס</th><th scope="col">אות</th><th scope="col">מורס</th></tr></thead>
+<tbody>${morseRows}</tbody></table>
+<small>הראשתנים נתנו לנו השראה לשימוש במקצב. את קוד מורס המציאו בני אדם.</small>`
 ];
 const home=$('#home'),game=$('#game'),end=$('#ending'),form=$('#puzzle'),log=$('#log'),help=$('#help'),msg=$('#msg');
 let tunedHz=null;
@@ -451,17 +479,17 @@ function render(){
  <div class="tune"><button type="button" class="round" aria-label="הפחתת הרץ אחד" id="minus">−</button><output class="mono" for="frequency"></output><button type="button" id="plus" class="round" aria-label="הוספת הרץ אחד">+</button></div>
  <input type="range" dir="ltr" min="1" max="500" step="1" value="175" id="frequency" aria-label="תדר הליבה בהרץ">
  <div class="row ends" dir="ltr"><bdi>1 Hz</bdi><bdi>500 Hz</bdi></div>`,
- `<p>הליבה מפיקה קול נמוך. איך נכוון אותו לספינה? דולפינים נעזרים באיבר שומני במצח כדי למקד נקישות. בחרו כיפה שמחקה אותו ומעבירה כמה שיותר אנרגיה למים.</p>
- <div class="choices">${[['metal','לוחית טיטניום קשיחה','עכבה גבוהה בהרבה מזו של המים'],['bubble','תא אוויר דחוס','עכבה נמוכה בהרבה מזו של המים'],['gel','כיפת ג׳ל שומנית','עכבה קרובה לזו של המים']].map(([img,title,desc],i)=>`<button class="choice" type="button" aria-pressed="false" data-choice="${i}">${icon(img)}<span>${title}<small>${desc}</small></span><i></i></button>`).join('')}</div>`,
- `<p>״בפעם הקודמת חשבו שאנחנו לווייתן״, נזכרת נועה. ״הפעם יזהו אותנו לפי הקצב.״ כמו ראשתנים שמתקשרים ברצפי נקישות, שלחו מסר במקצב מוכר. הזינו לפי היומן תשעה פולסים של <bdi>SOS</bdi> משמאל לימין.</p>
+ `<p>הליבה מפיקה קול נמוך. איך נכוון אותו לספינה? דולפינים נעזרים באיבר במצח כדי למקד נקישות. השוו בין החומרים ביומן המחקר ובחרו את זה שיעביר למים כמה שיותר אנרגיית קול.</p>
+ <div class="choices">${[['metal','לוחית טיטניום קשיחה'],['bubble','תא אוויר דחוס'],['gel','כיפת ג׳ל שומנית']].map(([img,title],i)=>`<button class="choice" type="button" aria-pressed="false" data-choice="${i}">${icon(img)}<span>${title}</span><i></i></button>`).join('')}</div>`,
+ `<p>״בפעם הקודמת חשבו שאנחנו לווייתן״, נזכרת נועה. ״הפעם יזהו אותנו לפי הקצב.״ כדי להזעיק את ספינת החילוץ, עליכם לשדר את אות המצוקה <bdi>SOS</bdi> בקוד מורס. הזינו את הסימנים משמאל לימין ובדקו את המקצב.</p>
  <div class="pulses" aria-label="המקצב שהוזן"></div>
  <div class="edit"><button type="button" id="undo">מחיקת אחרון</button><button type="button" id="clear">ניקוי הכול</button><button type="button" id="listen">${icon('play')}ניגון</button></div>
  <div class="entry"><button id="dot" class="ghost" type="button"><b>•</b>קליק קצר</button><button id="dash" class="ghost" type="button"><b>—</b>שריקה ארוכה</button></div>`,
  `<p>הליבה מחקה את התדר הנמוך של הלווייתן הכחול. הכיפה מדמה את מיקוד הקול של הדולפין. השבב מוסיף לקול מקצב בהשראת הראשתן. מה ישמעו בספינה?</p>
- <div class="pulses" aria-label="שלושה קצרים, שלושה ארוכים, שלושה קצרים">${Array.from(sos,c=>'<span>'+(c==='.'?'•':'—')+'</span>').join('')}</div>
- <div class="tip">שלושה קצרים, שלושה ארוכים ושוב שלושה קצרים. אות המצוקה מוכן לשידור.</div>`];
+ <div class="pulses" aria-label="המקצב שהזנתם ואושר לשידור">${Array.from(seq,c=>'<span>'+(c==='.'?'•':'—')+'</span>').join('')}</div>
+ <div class="tip">המקצב אושר. אות המצוקה <bdi>SOS</bdi> מוכן לשידור.</div>`];
  form.innerHTML=panels[step]+`<div class="actions"><button class="primary" type="submit">${icon(step===4?'radio':'tick')}${button}</button>${step<4?'<button type="button" class="ghost" id="hint">'+icon('bulb')+'רמז</button>':''}</div>`;
- if(step<4)$('#hint').onclick=()=>feedback(['הלווייתן הכחול משמיע קול נמוך מאוד. חפשו את טווח הקליטה של קול כזה בטבלת הניסוי והקלידו רק את הספרות.','חפשו ביומן את דגימות הקול של צוות המחקר. שימו לב איזה לווייתן השמיע כל קריאה.','ככל שהעכבה של החומר דומה יותר לזו של מי הים, פחות אנרגיה מוחזרת.','חלקו את הרצף לשלשות. שלוש נקודות, שלושה קווים ואז שוב שלוש נקודות.'][step],'hint');
+ if(step<4)$('#hint').onclick=()=>feedback(['הלווייתן הכחול משמיע קול נמוך מאוד. חפשו את טווח הקליטה של קול כזה בטבלת הניסוי והקלידו רק את הספרות.','חפשו ביומן את דגימות הקול של צוות המחקר. שימו לב איזה לווייתן השמיע כל קריאה.','חפשו ביומן את תוצאות הניסוי של נועה. איך ההבדל בעכבה בין החומר למים משפיע על כמות הקול שמוחזרת?','חפשו ביומן את טבלת האותיות. איזו אות מופיעה פעמיים במסר? בכל פעם שהיא חוזרת, השתמשו באותו מקצב.'][step],'hint');
  if(step===0)$('#code').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');feedback()};
  if(step===1){
   const range=$('#frequency');range.oninput=()=>drawWave(true);
@@ -516,8 +544,8 @@ form.onsubmit=e=>{
   if(Math.abs(f-whaleHz)>toleranceHz)return feedback('הכיול לא הצליח. בדקו ביומן המחקר את התדר של דגימת הלווייתן הכחול ונסו שוב.','bad');
   tunedHz=f
  }
- if(step===2&&choice!==2)return feedback(choice===-1?'בחרו אחת משלוש העדשות.':choice===0?'בניסוי שלנו הטיטניום מחזיר כ־90% מהאנרגיה. נסו חומר בעל עכבה נמוכה יותר.':'ההפרש בין האוויר למים גדול מדי. כמעט כל האנרגיה מוחזרת. נסו חומר אחר.','bad');
- if(step===3&&seq!==sos)return feedback(seq.length<9?'חסרים עוד '+(9-seq.length)+' פולסים. השלימו את הרצף.':'המקצב שגוי. בדקו את שלישייה מספר '+(1+Math.floor(Array.from(seq).findIndex((c,i)=>c!==sos[i])/3))+' משמאל מול מפתח הקידוד.','bad');
+ if(step===2&&choice!==2)return feedback(choice===-1?'בחרו אחת משלוש האפשרויות.':'מעט מדי אנרגיה עברה למים. השוו שוב בין החומרים ביומן המחקר ונסו בחירה אחרת.','bad');
+ if(step===3&&seq!==sos)return feedback(seq.length<9?'חסרים עוד '+(9-seq.length)+' פולסים. השלימו את הרצף.':'בדקו שוב את הסימנים של אות מספר '+(1+Math.floor(Array.from(seq).findIndex((c,i)=>c!==sos[i])/3))+' משמאל לפי טבלת המורס ביומן.','bad');
  if(step===4){finish(true);return}
  const note=['התא נפתח! הקול הנמוך הגיע הכי רחוק בניסוי.','הליבה כוילה לתדר '+($('#frequency')?.value||'')+' הרץ וחוברה בהצלחה.','הכיפה חוברה. בהדמיה, 98% מאנרגיית הקול עברו למים.','השבב חובר. בספינה יוכלו לזהות את מקצב המצוקה בתוך הרעש.'][step];
  beep(490,.22);beep(740,.3,.12);step++;built=step-1;render();feedback(note);
@@ -558,7 +586,7 @@ all('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
 function guide(confirm=false){
  const box=$('#instructions');
  $('#helptitle').textContent=confirm?'להתחיל מחדש?':'הוראות משחק';
- box.innerHTML=confirm?`<p>ההתקדמות במשימה הנוכחית תימחק. בתחילת המשימה הבאה יעמדו לרשותכם שוב 25 דקות.</p><div class="actions"><button class="primary" id="resume">ביטול</button><button class="ghost" id="reset">התחלה מחדש</button></div>`:
+ box.innerHTML=confirm?`<p>ההתקדמות במשימה הנוכחית תימחק. בתחילת המשימה הבאה יעמדו לרשותכם שוב 15 דקות.</p><div class="actions"><button class="primary" id="resume">ביטול</button><button class="ghost" id="reset">התחלה מחדש</button></div>`:
  `<p><strong class="cyan">חדר בריחה מדעי</strong> · איך שולחים אות מצוקה מתחת למים? נועה וצוות המחקר למדו מהלווייתן הכחול איך קול יכול לעבור מרחקים גדולים, ובנו משדר שפועל לפי אותו עיקרון. לתכנון בהשראת הטבע קוראים ביומימיקרי.</p>
  <p>פתחו את תא הביומימיקרי, כיילו את הליבה, בחרו כיפה וקודדו אות מצוקה. לסיום לחצו על כפתור השידור.</p>
  <p>פתחו את יומן המחקר ובחרו באיזה פרק לחפש. אפשר לעבור בין הפרקים בלי לאבד את התשובות שהזנתם. אם נתקעתם, לחצו על ״רמז״ בלוח הבקרה. השעון מתחיל עם תחילת המשימה וממשיך לרוץ גם בזמן הקריאה.</p>
